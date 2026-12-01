@@ -14,6 +14,7 @@ with st.form("transaction"):
     event = info_row[0].selectbox(label = "Event Name", options = queries.get_event_names(conn), index=None, on_change = "rerun", placeholder = "(Blank)", accept_new_options = True, required = False)
     customer = info_row[1].selectbox(label = "Customer Name", options = queries.get_customers(conn, "name"), index=None, on_change = "rerun", placeholder = "(Blank)", accept_new_options = True, required = False)
     #if customer and customer not in list(queries.get_customers(conn, "name")):
+    #if customer:
     customer_number = info_row[2].selectbox(label = "Customer Phone Number", options = queries.get_customers(conn, "number"), index=None, on_change = "rerun", placeholder = "(Blank)", accept_new_options = True, required = False)
     customer_email = info_row[3].selectbox(label = "Customer Email", options = queries.get_customers(conn, "email"), index=None, on_change = "rerun", placeholder = "(Blank)", accept_new_options = True, required = False)
 
@@ -31,12 +32,18 @@ with st.form("transaction"):
     amount_paid = trans_row[2].text_input(label = "Amount", on_change = "rerun", placeholder = "(Blank)", required = True)
     method = trans_row[3].selectbox(label = "Method", options = ["Cash", "Card", "Venmo", "Paypal"], index=None, on_change = "rerun", placeholder = "(Blank)", accept_new_options = False, required = False)
     
+    add_button = st.button("Add item", key=None, help="Add additional item to transaction")
 
-
-
-    #st.rerun() or something
     st.form_submit_button("Log Transaction")
+
+    if add_button:
+        st.rerun()
     #if log transaction, celebrate
+test = queries.get_customers(conn, "name")
+st.write(f"{test[0]}")
+test2 = type(test[0])
+st.write(f"{test2}")
+
 
 #st.write(f"{customer}, {customer_number}, {customer_email}")
 #if customer name already exists, autofill others? or alternatively make them appear if it doesn't exist

@@ -16,3 +16,15 @@ def show_inventory(conn):
 
 # hmmm im not sure. my initial thought is no, but i can imagine wanting to kind of seperate items not sold anymore.
 # i think we come back to it once we have some functionality and see if it makes sense
+
+def get_customers(conn, col):
+    return pd.read_sql_query("SELECT * FROM customer", conn)[col]
+
+def get_event_names(conn):
+    return pd.read_sql_query("SELECT name FROM event", conn)
+
+def get_items(conn, col):
+    return pd.read_sql_query("SELECT * FROM inventory", conn)[col]
+
+def get_items(conn, col):
+    return pd.read_sql_query("SELECT * FROM inventory", conn)[col]

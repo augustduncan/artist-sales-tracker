@@ -25,6 +25,9 @@ def orphan_count(conn):
 def get_customers(conn, col):
     return pd.read_sql_query("SELECT * FROM customer", conn)[col]
 
+def get_customer_details(conn):
+    return pd.read_sql_query("SELECT name, email, number FROM customer", conn)
+
 def get_event_names(conn):
     return pd.read_sql_query("SELECT name FROM event", conn)
 
@@ -43,5 +46,12 @@ def add_event(conn, name, location, fee):
     conn.execute(
         "INSERT INTO event (name, location, fee) VALUES (?, ?, ?)",
         (name, location, fee),
+    )
+    conn.commit()
+
+def add_customer(conn, name, email, number):
+    conn.execute(
+        "INSERT INTO customer (name, email, number) VALUES (?, ?, ?)",
+        (name, email, number),
     )
     conn.commit()

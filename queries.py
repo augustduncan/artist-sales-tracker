@@ -40,6 +40,11 @@ def get_items(conn, col):
 def get_items(conn, col):
     return pd.read_sql_query("SELECT * FROM inventory", conn)[col]
 
+def convert_name_id(conn, _id, table, name, search):
+    #formatting variables absolutely SHOULD NEVER have user input. the only one users could control is the name searched
+    query = "SELECT "+_id+" AS meow FROM "+table+" WHERE "+name+" = ?"
+    return pd.read_sql_query(query, conn, params=(search,)).at[0, 'meow'] #returns a single number
+
 # write
 
 def add_event(conn, name, location, fee):
@@ -53,5 +58,22 @@ def add_customer(conn, name, email, number):
     conn.execute(
         "INSERT INTO customer (name, email, number) VALUES (?, ?, ?)",
         (name, email, number),
+    )
+    conn.commit()
+
+def add_transaction(conn, event_id, customer_id, datetime, note):
+    #adds transaction and returns id it just added
+    conn.execute(
+        "INSERT INTO transactions (event_id, customer_id, datetime, note) VALUES (?, ?, ?, ?)",
+        (event_id, customer_id, datetime, note,),
+    )
+    conn.commit()
+
+    return pd.read_sql_query("SELECT MAX(transaction_id) AS meow FROM transactions", conn).at[0, 'meow']
+
+def add_sale(conn, transaction_id, item_id, quantity, amount_paid, method):
+    conn.execute(
+        "INSERT INTO sale (transaction_id, item_id, quantity, amount_paid, method) VALUES (?, ?, ?, ?, ?)",
+        (transaction_id, item_id, quantity, amount_paid, method),
     )
     conn.commit()

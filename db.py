@@ -35,7 +35,7 @@ SCHEMA = """
         transaction_id INTEGER PRIMARY KEY,
         event_id INTEGER REFERENCES event(event_id),
         customer_id INTEGER REFERENCES customer(customer_id),
-        date TEXT,
+        datetime TEXT,
         note TEXT
     );
 
@@ -67,12 +67,12 @@ TEST_DATA = """
         ('august duncan', 'august@email.com', '864-775-1234'),
         ('jackie yeargin', 'jackie@email.com', NULL);
 
-    INSERT INTO transactions(event_id, customer_id, date)
+    INSERT INTO transactions(event_id, customer_id, datetime)
     VALUES
-        (1, 2, '2026-11-22'),
-        (1, 2, '2026-11-22'),
-        (2, 1, '2026-11-04'),
-        (2, NULL, '2026-11-15');
+        (1, 2, '2026-11-22 1:55:22.120034'),
+        (1, 2, '2026-11-22 13:55:12.430021'),
+        (2, 1, '2026-11-04 14:10:12.210034'),
+        (2, NULL, '2026-11-15 15:55:12.420013');
 
     INSERT INTO sale(transaction_id, item_id, quantity, amount_paid, method)
     VALUES 

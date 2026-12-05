@@ -2,6 +2,7 @@ import streamlit as st
 
 import queries
 from db import connect
+import datetime
 
 conn = connect()
 
@@ -52,21 +53,27 @@ st.write("Instructions here")
 #if customer name already exists, autofill others? or alternatively make them appear if it doesn't exist
 
 #reference this in some external doc, rerun at add button? (or lowk javascript might be more straightforward)
-num = [1,2,3]
+#num = [1,2,3]
+store = open("pages/item_row_number.txt", 'r+')
+store_num = int(store.read())
+store.close()
+
+num = [n for n in range(1,store_num+1)]
+
 ids = [n+1 for n in range(20)]
 d = {}
 
 with st.form("Meow"):
 
     with st.container(border=True):
-        info_row = st.columns([1,1,1,1])
+        info_row = st.columns([1,1,1,1,1])
         event = info_row[0].selectbox(label = "Event Name", options = queries.get_event_names(conn), index=None, on_change = "rerun", placeholder = "(Blank)", accept_new_options = True, required = False)
         customer = info_row[1].selectbox(label = "Customer Name", options = queries.get_customers(conn, "name"), index=None, on_change = "rerun", placeholder = "(Blank)", accept_new_options = True, required = False)
         #if customer and customer not in list(queries.get_customers(conn, "name")):
         #if customer:
         customer_number = info_row[2].selectbox(label = "Customer Phone Number", options = queries.get_customers(conn, "number"), index=None, on_change = "rerun", placeholder = "(Blank)", accept_new_options = True, required = False)
         customer_email = info_row[3].selectbox(label = "Customer Email", options = queries.get_customers(conn, "email"), index=None, on_change = "rerun", placeholder = "(Blank)", accept_new_options = True, required = False)
-
+        note = info_row[4].text_input(label = "Note", on_change = "rerun", placeholder = "(Blank)", required = False)
 
 
     # with st.container():
@@ -142,34 +149,110 @@ with st.form("Meow"):
         #     else:
         #         entries.append(None)
         #st.success(f"{d}")
+                   ###transaction
+            #if customer convert val?
+        if not event:
+            #event = None #idea: have none (and maybe online or something) as a default value in event table, can reference here as a default
+            pass
+        else:
+            event = int(queries.convert_name_id(conn, 'event_id', 'event', 'name', event))
+        
+        if not customer:
+            pass
+        elif len(customer) > 0:
+            #if customer isn't already in db, add them
+            if customer not in list(queries.get_customers(conn, 'name')):
+                queries.add_customer(conn, customer, customer_email, customer_number)
+
+            customer = int(queries.convert_name_id(conn, 'customer_id', 'customer', 'name', customer))
+        else:
+            #customer_id = None
+            pass
+
+        if not note:
+            note = None
+
+        time = datetime.datetime.now()
+
+        transaction_id = int(queries.add_transaction(conn, event, customer, time, note))
+
+
+
         entries = []
         for i in d:
-            if len(i) == 0:
-                entries.append(None)
-            else:
-                entries.append(i)
+            ###sale
+            # if not i:
+            #     pass
+            # elif len(i) == 0:
+            #     entries.append(None)
+            # else:
+            #     entries.append(i)
+            entries.append(d[i])
             
-            if len(entries) == 4:
+            if len(entries) >= 4:
+                # temp = open("temp.txt", 'w')
+                # for e in entries:
+                #     if not e:
+                #         temp.write('meow')
+                #     else:
+                #         temp.write(e)
+                # temp.close()
+
+                #convert item name to id
+                if not entries[0]:
+                    pass
+                else:
+                    entries[0] = int(queries.convert_name_id(conn, 'item_id', 'inventory', 'name', entries[0]))
                 
+                
+                
+                item_id, quantity, amount_paid, method = entries
+                queries.add_sale(conn, transaction_id, item_id, quantity, amount_paid, method)
                 entries = []
 
+    #store = open("pages/item_row_number.txt", 'w+')
+    #store.write("1")
+    #store.close()
+
+        #reset all variables?
+
+
         #what tables need to be accessed?
+    """
+        transaction id
+
+        t id in sale
+        *e table > e id
+        *c table > c id
+        item table > item id in sale
+        quantity, amount paid, method straight to sale
+
+        new customer (if applicable)
+        name, email, number
+        
         """
-        items
-        """
             
-            
-            
+        
+        #write total to be charged
+        #automatically subtracting inventory
             
             
 
         #st.success(f'{d}')
         #st.rerun()
 
-# add_button = st.button("Add item", key=None, help="Add additional item to transaction")
-# if add_button:
-#     st.write("Success")
-#     st.rerun()
+add_button = st.button("Add item", key=None, help="Add additional item to transaction (erases current input)")
+if add_button:
+    store = open("pages/item_row_number.txt", 'r+')
+    store_num = int(store.read())
+    store.close()
+
+    store = open("pages/item_row_number.txt", 'w+')
+    store.write(str(store_num+1))
+    store.close()
+
+    st.write("Success")
+    st.rerun()
 
 # submit_button = st.button("Log Transaction", key=None)
 # if submit_button:

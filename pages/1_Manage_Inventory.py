@@ -1,7 +1,7 @@
 import streamlit as st
 
 import queries
-from db import connect
+from db import connect, reset
 
 conn = connect()
 
@@ -13,7 +13,26 @@ update_item_tab, new_item_tab = st.tabs(["Update an Item", "New Item"])
 
 with update_item_tab:
 
-    st.dataframe(queries.show_inventory(conn), hide_index=True)
+    item_to_update = st.selectbox(
+        "Item to Update",
+        options = queries.get_items(conn, 'name'),
+        index=None)
+
+    with st.form("add_item_qty"):
+         add_qty = st.number_input("Additional Inventory Quantity", placeholder = '0', min_value=0, value = None)
+
+         if st.form_submit_button("Update Item Quantity"):
+              queries.update_item_qty(conn, item_to_update, add_qty)
+              new_qty = (queries.get_items_where(conn, 'quantity', item_to_update)).iloc[0]
+              st.success(f"Nice! You now have {new_qty} {item_to_update}s")
+
+    with st.form("update_item_name"):
+         new_name = st.text_input("New Item Name", placeholder = item_to_update, value = item_to_update)
+
+         if st.form_submit_button("Update Item Name"):
+              queries.update_item_name(conn, item_to_update, new_name)
+              st.success(f"Nice! {item_to_update} is now {new_name}")
+
 
 with new_item_tab:
 
@@ -48,3 +67,8 @@ with new_item_tab:
                     queries.add_inventory(conn, name, size, category, production_cost, base_price, min_price, max_price, quantity)
                     st.success(f"Nice! {name} has been added.")
     
+
+if st.button("Reset Inventory"):
+    conn.close()
+    reset()
+    st.rerun()

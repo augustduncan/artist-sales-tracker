@@ -37,6 +37,9 @@ def get_event_details(conn):
 def get_items(conn, col):
     return pd.read_sql_query("SELECT * FROM inventory", conn)[col]
 
+def get_items_where(conn, col, name):
+    return pd.read_sql_query("SELECT * FROM inventory WHERE name = :name", conn, params={"name" : name})[col]
+
 def convert_name_id(conn, _id, table, name, search):
     #formatting variables absolutely SHOULD NEVER have user input. the only one users could control is the name searched
     query = "SELECT "+_id+" AS meow FROM "+table+" WHERE "+name+" = ?"
@@ -80,5 +83,17 @@ def add_inventory(conn, name, size, category, production_cost, base_price, min_p
     conn.execute(
         "INSERT INTO inventory (name, size, category, production_cost, base_price, min_price, max_price, quantity) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
         (name, size, category, production_cost, base_price, min_price, max_price, quantity),
+    )
+    conn.commit()
+
+def update_item_name(conn, name, new_value):
+    conn.execute(
+        "UPDATE inventory SET name = ? WHERE name = ?", (new_value, name)
+    )
+    conn.commit()
+
+def update_item_qty(conn, name, add_qty):
+    conn.execute(
+        "UPDATE inventory SET quantity = (quantity + ?) WHERE name = ?", (add_qty, name)
     )
     conn.commit()

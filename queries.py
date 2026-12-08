@@ -43,7 +43,7 @@ def get_items_where(conn, col, name):
 def convert_name_id(conn, _id, table, name, search):
     #formatting variables absolutely SHOULD NEVER have user input. the only one users could control is the name searched
     query = "SELECT "+_id+" AS meow FROM "+table+" WHERE "+name+" = ?"
-    return pd.read_sql_query(query, conn, params=(search,)).at[0, 'meow'] #returns a single number
+    return int(pd.read_sql_query(query, conn, params=(search,)).at[0, 'meow']) #returns a single number
 
 # write
 

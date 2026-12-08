@@ -5,7 +5,7 @@ from db import connect, reset
 
 conn = connect()
 
-st.set_page_config(layout="centered")
+st.set_page_config(layout="wide")
 
 st.title("Manage Inventory")
 
@@ -50,7 +50,7 @@ with new_item_tab:
                 index=None,
                 placeholder="type to add new category or click existing size",
                 accept_new_options=True)
-            production_cost = st.number_input("Production Cost", placeholder = '0.00', min_value=0.00)
+            production_cost = st.number_input("Production Cost", placeholder = '0.00', min_value=0.00, value = None)
             base_price = st.number_input("Base Price of Item", placeholder = '0.00', min_value=0.00, value = None)
 
             st.text("OR", width="stretch", text_alignment="center")
@@ -67,6 +67,8 @@ with new_item_tab:
                     queries.add_inventory(conn, name, size, category, production_cost, base_price, min_price, max_price, quantity)
                     st.success(f"Nice! {name} has been added.")
     
+
+st.data_editor(queries.show_inventory(conn), hide_index =True)
 
 if st.button("Reset Inventory"):
     conn.close()

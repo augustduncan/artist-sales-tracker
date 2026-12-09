@@ -25,9 +25,6 @@ def orphan_count(conn):
 def get_customers(conn, col):
     return pd.read_sql_query("SELECT * FROM customer", conn)[col]
 
-def get_customer_details(conn):
-    return pd.read_sql_query("SELECT name, email, number FROM customer", conn)
-
 def get_event_names(conn):
     return pd.read_sql_query("SELECT name FROM event", conn)
 
@@ -44,6 +41,14 @@ def convert_name_id(conn, _id, table, name, search):
     #formatting variables absolutely SHOULD NEVER have user input. the only one users could control is the name searched
     query = "SELECT "+_id+" AS meow FROM "+table+" WHERE "+name+" = ?"
     return int(pd.read_sql_query(query, conn, params=(search,)).at[0, 'meow']) #returns a single number
+
+def profit_table(conn):
+    return pd.read_sql_query("""select name as item_name, sale_id, amount_paid - production_cost as profit, t.*, amount_paid as gross_income,
+        strftime('%Y-%m-%d', datetime) as day, strftime('%Y-%m', datetime) as month
+        from inventory i 
+        left join sale s on s.item_id = i.item_id
+        left join transactions t on t.transaction_id = s.transaction_id
+    """, conn)
 
 # write
 
@@ -77,7 +82,6 @@ def add_sale(conn, transaction_id, item_id, quantity, amount_paid, method):
         (transaction_id, item_id, quantity, amount_paid, method),
     )
     conn.commit()
-
 
 def add_inventory(conn, name, size, category, production_cost, base_price, min_price, max_price, quantity):
     conn.execute(

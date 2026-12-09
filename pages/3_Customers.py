@@ -17,4 +17,4 @@ with st.form("add_customer"):
             queries.add_customer(conn, name, email, number)
             st.success(f"{name} is now in your system.")
 
-st.dataframe(queries.get_customer_details(conn), hide_index=True)
+st.dataframe(queries.get_customers(conn, ['name', 'email', 'number']), hide_index=True)

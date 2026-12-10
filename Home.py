@@ -3,14 +3,15 @@ import streamlit as st
 import queries
 from db import connect, reset
 
-conn = connect()
+dev = True #toggle, make sure false when pushed
+conn = connect(dev)
 
 st.title("Art Sales Tracker")
 st.write("Pick a page in the sidebar.")
 
 
-
-if st.button("Reset"):
-    conn.close()
-    reset()
-    st.rerun()
+if dev:
+    if st.button("Reset"):
+        conn.close()
+        reset()
+        st.rerun()

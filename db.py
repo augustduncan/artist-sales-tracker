@@ -85,12 +85,12 @@ TEST_DATA = """
 """
 
 
-def connect():
+def connect(dev_mode=False):
     if not DB.exists(): 
         build = sqlite3.connect(DB)
         build.executescript(SCHEMA)
-        #can toggle the following on and off as needed:
-        build.executescript(TEST_DATA)
+        if dev_mode:
+            build.executescript(TEST_DATA)
         build.commit()
         build.close()
     conn = sqlite3.connect(DB)

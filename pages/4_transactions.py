@@ -43,9 +43,9 @@ with st.form("Meow"):
             with st.container():
                 #thinking about it now making it a dictionary was probably unessecesary but it makes it a little easier to read at least
                 trans_row = st.columns([1,1,1,1])
-                d["item_" + str(i)] = trans_row[0].selectbox(label = "Item", options = queries.get_items(conn, "name"), index=None, on_change = "rerun", placeholder = "(Blank)", accept_new_options = True, required = False, key=ids[0])
-                d["quantity_" + str(i)] = trans_row[1].text_input(label = "Quantity", on_change = "rerun", placeholder = "(Blank)", required = False, key=ids[1])
-                d["amount_paid_" + str(i)] = trans_row[2].text_input(label = "Amount", on_change = "rerun", placeholder = "(Blank)", required = False, key=ids[2])
+                d["item_" + str(i)] = trans_row[0].selectbox(label = "Item", options = queries.get_items(conn, "name"), index=None, on_change = "rerun", placeholder = "(Blank)", accept_new_options = True, required = True, key=ids[0])
+                d["quantity_" + str(i)] = trans_row[1].text_input(label = "Quantity", on_change = "rerun", placeholder = "(Blank)", required = True, key=ids[1])
+                d["amount_paid_" + str(i)] = trans_row[2].text_input(label = "Amount", on_change = "rerun", placeholder = "(Blank)", required = True, key=ids[2])
                 d["method_" + str(i)] = trans_row[3].selectbox(label = "Method", options = ["Cash", "Card", "Venmo", "Paypal"], index=None, on_change = "rerun", placeholder = "(Blank)", accept_new_options = False, required = False, key=ids[3])
             del ids[0:4]
     
@@ -99,8 +99,10 @@ with st.form("Meow"):
         st.success("Success")
 
 
-add_button = st.button("Add item", key=None, help="Add additional item to transaction") #align buttons
-remove_button = st.button("Remove item", key=None, help="Remove item from transaction")
+
+button_row = st.columns([1,1,1])
+add_button = button_row[0].button("Add item", key=None, help="Add additional item to transaction") #align buttons
+remove_button = button_row[2].button("Remove item", key=None, help="Remove item from transaction")
 
 
 if add_button:

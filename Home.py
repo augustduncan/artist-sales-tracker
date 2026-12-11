@@ -17,7 +17,7 @@ col1, col2 = st.columns([3,1])
 with col2:
     yaxis = st.selectbox(
         "View",
-        options = ['Profit', 'Gross Income'])
+        options = ['Profit', 'Gross Income', 'Items Sold'])
        
     xaxis = st.selectbox(
         "Based on",

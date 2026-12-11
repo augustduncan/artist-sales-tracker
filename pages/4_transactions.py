@@ -6,8 +6,10 @@ import datetime
 
 conn = connect()
 
+st.set_page_config(layout="wide")
+
 st.title("Log a Transaction")
-st.write("Instructions here")
+# st.write("Instructions here")
 
 
 store = open("pages/item_row_number.txt", 'r+')
@@ -23,13 +25,13 @@ with st.form("Meow"):
 
     with st.container(border=True):
         info_row = st.columns([1,1,1,1,1])
-        event = info_row[0].selectbox(label = "Event Name", options = queries.get_event_names(conn), index=None, on_change = "rerun", placeholder = "(Blank)", accept_new_options = True, required = False)
-        customer = info_row[1].selectbox(label = "Customer Name", options = queries.get_customers(conn, "name"), index=None, on_change = "rerun", placeholder = "(Blank)", accept_new_options = True, required = False)
+        event = info_row[0].selectbox(label = "Event Name", options = queries.get_event_names(conn), index=None, on_change = "rerun", placeholder = "", accept_new_options = True, required = False)
+        customer = info_row[1].selectbox(label = "Customer Name", options = queries.get_customers(conn, "name"), index=None, on_change = "rerun", placeholder = "", accept_new_options = True, required = False)
         #if customer and customer not in list(queries.get_customers(conn, "name")):
         #if customer:
-        customer_number = info_row[2].selectbox(label = "Customer Phone Number", options = queries.get_customers(conn, "number"), index=None, on_change = "rerun", placeholder = "(Blank)", accept_new_options = True, required = False)
-        customer_email = info_row[3].selectbox(label = "Customer Email", options = queries.get_customers(conn, "email"), index=None, on_change = "rerun", placeholder = "(Blank)", accept_new_options = True, required = False)
-        note = info_row[4].text_input(label = "Note", on_change = "rerun", placeholder = "(Blank)", required = False)
+        customer_number = info_row[2].selectbox(label = "Customer Phone Number", options = queries.get_customers(conn, "number"), index=None, on_change = "rerun", placeholder = "", accept_new_options = True, required = False)
+        customer_email = info_row[3].selectbox(label = "Customer Email", options = queries.get_customers(conn, "email"), index=None, on_change = "rerun", placeholder = "", accept_new_options = True, required = False)
+        note = info_row[4].text_input(label = "Note", on_change = "rerun", placeholder = "....", required = False)
 
 
     with st.container(border=True):
@@ -43,10 +45,10 @@ with st.form("Meow"):
             with st.container():
                 #thinking about it now making it a dictionary was probably unessecesary but it makes it a little easier to read at least
                 trans_row = st.columns([1,1,1,1])
-                d["item_" + str(i)] = trans_row[0].selectbox(label = "Item", options = queries.get_items(conn, "name"), index=None, on_change = "rerun", placeholder = "(Blank)", accept_new_options = True, required = True, key=ids[0])
-                d["quantity_" + str(i)] = trans_row[1].text_input(label = "Quantity", on_change = "rerun", placeholder = "(Blank)", required = True, key=ids[1])
-                d["amount_paid_" + str(i)] = trans_row[2].text_input(label = "Amount", on_change = "rerun", placeholder = "(Blank)", required = True, key=ids[2])
-                d["method_" + str(i)] = trans_row[3].selectbox(label = "Method", options = ["Cash", "Card", "Venmo", "Paypal"], index=None, on_change = "rerun", placeholder = "(Blank)", accept_new_options = False, required = False, key=ids[3])
+                d["item_" + str(i)] = trans_row[0].selectbox(label = "Item", options = queries.get_items(conn, "name"), index=None, on_change = "rerun", placeholder = "", accept_new_options = True, required = True, key=ids[0])
+                d["quantity_" + str(i)] = trans_row[1].text_input(label = "Quantity", on_change = "rerun", placeholder = "1", required = True, key=ids[1])
+                d["amount_paid_" + str(i)] = trans_row[2].text_input(label = "Amount", on_change = "rerun", placeholder = "0.00", required = True, key=ids[2])
+                d["method_" + str(i)] = trans_row[3].selectbox(label = "Method", options = ["Cash", "Card", "Venmo", "Paypal"], index=None, on_change = "rerun", placeholder = "", accept_new_options = False, required = False, key=ids[3])
             del ids[0:4]
     
     if st.form_submit_button():
@@ -95,6 +97,11 @@ with st.form("Meow"):
                 item_id, quantity, amount_paid, method = entries
                 queries.add_sale(conn, transaction_id, item_id, quantity, amount_paid, method)
                 entries = []
+
+                # adjust quantity as a last step -- no errors but it doesnt work? 
+
+                quantity = -int(quantity)
+                queries.update_item_qty(conn, "id", item_id, quantity)
 
         st.success("Success")
 

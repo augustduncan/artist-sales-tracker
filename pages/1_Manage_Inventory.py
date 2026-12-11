@@ -22,7 +22,8 @@ with update_item_tab:
          add_qty = st.number_input("Additional Inventory Quantity", placeholder = '0', min_value=0, value = None)
 
          if st.form_submit_button("Update Item Quantity"):
-              queries.update_item_qty(conn, item_to_update, add_qty)
+              # adjusting the quantity .. this used to work and now it doesnt...
+              queries.update_item_qty(conn, "name", item_to_update, add_qty)
               new_qty = (queries.get_items_where(conn, 'quantity', item_to_update)).iloc[0]
               st.success(f"Nice! You now have {new_qty} {item_to_update}s")
 

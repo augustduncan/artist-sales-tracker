@@ -9,19 +9,6 @@ def products(conn):
 def show_inventory(conn):
     return pd.read_sql_query("SELECT * FROM inventory", conn)
 
-'''
-def orphan_count(conn):
-     return pd.read_sql_query(
-        "SELECT COUNT(*) AS n FROM bed_log WHERE bed_id NOT IN (SELECT bed_id FROM bed)",
-         conn,
-     )["n"][0]
-
-#would it make sense for us to have something like this? Every table feels pretty independent from eachother. Even transactions referencing an item no longer sold shouldn't be an issue due to foreign key restraint.
-
-# hmmm im not sure. my initial thought is no, but i can imagine wanting to kind of seperate items not sold anymore.
-# i think we come back to it once we have some functionality and see if it makes sense
-'''
-
 def get_customers(conn, col):
     return pd.read_sql_query("SELECT * FROM customer", conn)[col]
 
@@ -45,7 +32,7 @@ def convert_name_id(conn, _id, table, name, search):
 def profit_table(conn):
     return pd.read_sql_query("""SELECT i.name AS 'Item Name', sale_id AS 'Sale ID', amount_paid - production_cost AS Profit,
         t.transaction_id AS 'Transaction ID', e.name AS 'Event', amount_paid AS 'Gross Income',
-        STRFTIME('%Y-%m-%d', datetime) as Day, STRFTIME('%Y-%m', datetime) as Month
+        STRFTIME('%Y-%m-%d', datetime) as Day, STRFTIME('%Y-%m', datetime) as Month, s.quantity as 'Items Sold'
         FROM inventory i
         LEFT JOIN sale s ON s.item_id = i.item_id
         LEFT JOIN transactions t ON t.transaction_id = s.transaction_id
@@ -55,7 +42,7 @@ def profit_table(conn):
 def profit_table_group(conn, groupby):
     return pd.read_sql_query("""SELECT i.name AS 'Item Name', amount_paid - production_cost AS Profit,
         t.transaction_id AS 'Transaction ID', e.name AS 'Event', amount_paid AS 'Gross Income',
-        STRFTIME('%Y-%m-%d', datetime) as Day, STRFTIME('%Y-%m', datetime) as Month
+        STRFTIME('%Y-%m-%d', datetime) as Day, STRFTIME('%Y-%m', datetime) as Month, , sum(s.quantity) as 'Items Sold'
         FROM inventory i
         LEFT JOIN sale s ON s.item_id = i.item_id
         LEFT JOIN transactions t ON t.transaction_id = s.transaction_id
@@ -135,8 +122,8 @@ def update_item_name(conn, name, new_value):
     )
     conn.commit()
 
-def update_item_qty(conn, name, add_qty):
+def update_item_qty(conn, wherevar, name, add_qty):
     conn.execute(
-        "UPDATE inventory SET quantity = (quantity + ?) WHERE name = ?", (add_qty, name)
+        "UPDATE inventory SET quantity = (quantity + ?) WHERE ? = ?", (add_qty, wherevar, name)
     )
     conn.commit()

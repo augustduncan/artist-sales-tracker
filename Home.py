@@ -7,10 +7,12 @@ from db import connect, reset
 dev = True #toggle, make sure false when pushed
 conn = connect(dev)
 
+st.set_page_config(layout="wide")
+
 st.title("Art Sales Tracker")
 st.write("Pick a page in the sidebar.")
 
-# col1, col2 = st.columns([3,1])
+col1, col2 = st.columns([3,1])
 
 with col2:
     yaxis = st.selectbox(
@@ -29,6 +31,7 @@ with col2:
 
 display_data = queries.profit_table(conn).dropna(subset=[xaxis, yaxis])
 display_data['Transaction ID'] = display_data['Transaction ID'].astype(str)
+display_data = display_data.fillna('N/A')
 
 
 with col1:
@@ -40,8 +43,12 @@ with col1:
         color_discrete_sequence = px.colors.qualitative.Prism
     )
 
-
     fig.update_xaxes(categoryorder="category ascending")
+
+    fig.update_layout(
+        legend=dict(
+            orientation="h",yanchor="top", y=-0.2, xanchor="center", x=0.5)
+    )
 
 
     st.plotly_chart(fig)

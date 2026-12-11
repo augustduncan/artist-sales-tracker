@@ -64,11 +64,11 @@ with st.container():
     fig_name.update_layout(showlegend=False)
     
     tab2 = queries.get_items_sold(conn, 'size')
-    fig_size = px.pie(tab2, values=tab['_count'], names=tab['size'], title='Items sold by size', color_discrete_sequence=px.colors.sequential.ice_r)
+    fig_size = px.pie(tab2, values=tab2['_count'], names=tab2['size'], title='Items sold by size', color_discrete_sequence=px.colors.sequential.ice_r)
     fig_size.update_layout(showlegend=False)
 
     tab3 = queries.get_items_sold(conn, 'category')
-    fig_category = px.pie(tab3, values=tab['_count'], names=tab['category'], title='Items sold by category', color_discrete_sequence=px.colors.sequential.Rainbow)
+    fig_category = px.pie(tab3, values=tab3['_count'], names=tab3['category'], title='Items sold by category', color_discrete_sequence=px.colors.sequential.Rainbow)
     fig_category.update_layout(showlegend=False)
 
     pie_col = st.columns([1,1,1])

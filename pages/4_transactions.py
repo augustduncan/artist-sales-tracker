@@ -3,32 +3,33 @@ import streamlit as st
 import queries
 from db import connect
 import datetime
+import os
+import random
 
 conn = connect()
 
 st.set_page_config(layout="wide")
 
 st.title("Log a Transaction")
-# st.write("Instructions here")
+st.write("Log items sold in a transaction, as well as additional information. Time is recorded automatically.")
 
 
 store = open("pages/item_row_number.txt", 'r+')
 store_num = int(store.read())
 store.close()
 
+#used to create for loop that allows for add/remove item button. unique ids needed for each column in add row.
 num = [n for n in range(1,store_num+1)]
-
 ids = [n+1 for n in range(20)]
 d = {}
+
 
 with st.form("Meow"):
 
     with st.container(border=True):
         info_row = st.columns([1,1,1,1,1])
-        event = info_row[0].selectbox(label = "Event Name", options = queries.get_event_names(conn), index=None, on_change = "rerun", placeholder = "", accept_new_options = True, required = False)
-        customer = info_row[1].selectbox(label = "Customer Name", options = queries.get_customers(conn, "name"), index=None, on_change = "rerun", placeholder = "", accept_new_options = True, required = False)
-        #if customer and customer not in list(queries.get_customers(conn, "name")):
-        #if customer:
+        event = info_row[0].selectbox(label = "Event Name", options = queries.get_event_names(conn), index=None, on_change = "rerun", placeholder = "", accept_new_options = False, required = False, help = "Add new events from Add event page.")
+        customer = info_row[1].selectbox(label = "Customer Name", options = queries.get_customers(conn, "name"), index=None, on_change = "rerun", placeholder = "", accept_new_options = True, required = False, help = "Customer info optional. Can be added from here.")
         customer_number = info_row[2].selectbox(label = "Customer Phone Number", options = queries.get_customers(conn, "number"), index=None, on_change = "rerun", placeholder = "", accept_new_options = True, required = False)
         customer_email = info_row[3].selectbox(label = "Customer Email", options = queries.get_customers(conn, "email"), index=None, on_change = "rerun", placeholder = "", accept_new_options = True, required = False)
         note = info_row[4].text_input(label = "Note", on_change = "rerun", placeholder = "....", required = False)
@@ -43,9 +44,8 @@ with st.form("Meow"):
 
         for i in num:
             with st.container():
-                #thinking about it now making it a dictionary was probably unessecesary but it makes it a little easier to read at least
                 trans_row = st.columns([1,1,1,1])
-                d["item_" + str(i)] = trans_row[0].selectbox(label = "Item", options = queries.get_items(conn, "name"), index=None, on_change = "rerun", placeholder = "", accept_new_options = True, required = True, key=ids[0])
+                d["item_" + str(i)] = trans_row[0].selectbox(label = "Item", options = queries.get_items(conn, "name"), index=None, on_change = "rerun", placeholder = "", accept_new_options = False, required = True, key=ids[0], help = "Go to Manage Inventory page to add new items.")
                 d["quantity_" + str(i)] = trans_row[1].text_input(label = "Quantity", on_change = "rerun", placeholder = "1", required = True, key=ids[1])
                 d["amount_paid_" + str(i)] = trans_row[2].text_input(label = "Amount", on_change = "rerun", placeholder = "0.00", required = True, key=ids[2])
                 d["method_" + str(i)] = trans_row[3].selectbox(label = "Method", options = ["Cash", "Card", "Venmo", "Paypal"], index=None, on_change = "rerun", placeholder = "", accept_new_options = False, required = False, key=ids[3])
@@ -67,7 +67,6 @@ with st.form("Meow"):
 
             customer = queries.convert_name_id(conn, 'customer_id', 'customer', 'name', customer)
         else:
-            #customer_id = None
             pass
 
         if not note:
@@ -87,23 +86,21 @@ with st.form("Meow"):
             if len(entries) >= 4:
 
                 #convert item name to id
-                if not entries[0]:
-                    pass
-                else:
-                    entries[0] = queries.convert_name_id(conn, 'item_id', 'inventory', 'name', entries[0])
-                
-                
+                entries[0] = queries.convert_name_id(conn, 'item_id', 'inventory', 'name', entries[0])
                 
                 item_id, quantity, amount_paid, method = entries
                 queries.add_sale(conn, transaction_id, item_id, quantity, amount_paid, method)
                 entries = []
 
-                # adjust quantity as a last step -- no errors but it doesnt work? 
-
                 quantity = -int(quantity)
-                queries.update_item_qty(conn, "id", item_id, quantity)
+                queries.update_item_qty(conn, "item_id", item_id, quantity) 
 
-        st.success("Success")
+        
+
+        img_num = random.choice([1,2,3,4])
+        st.image(os.getcwd() + f"\media\{str(img_num)}.jpg", width=250)
+        st.audio(os.getcwd() + "\media\good_job.mp3", start_time=1, end_time=4, autoplay=True)
+        st.success("Success!")
 
 
 

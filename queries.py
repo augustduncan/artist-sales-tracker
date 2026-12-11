@@ -51,7 +51,7 @@ def profit_table_group(conn, groupby):
 
 
 def get_items_sold(conn, gb="name"):
-    #never allow user input into this function for fear of hijacking
+    #never allow user input into this function for fear of injection
     
     #group by = name, category, size
     #col = name, _count, _sum, size, or category
@@ -62,7 +62,6 @@ def get_items_sold(conn, gb="name"):
     else:
         return
 
-    #deal with nulls
     query = """
     with cte_count AS (
         SELECT i."""+gb+""", SUM(s.quantity) AS _count, SUM(s.amount_paid) AS _sum
@@ -77,6 +76,7 @@ def get_items_sold(conn, gb="name"):
         ON i."""+gb+""" = cc."""+gb
 
     return pd.read_sql_query(query, conn)
+    
 
 
 
@@ -127,7 +127,8 @@ def update_item_name(conn, name, new_value):
     conn.commit()
 
 def update_item_qty(conn, wherevar, name, add_qty):
+    #add_qty and name will be controlled by user. wherevar should not be.
     conn.execute(
-        "UPDATE inventory SET quantity = (quantity + ?) WHERE ? = ?", (add_qty, wherevar, name)
+        "UPDATE inventory SET quantity = (quantity + ?) WHERE "+wherevar+" = ?", (add_qty, name)
     )
     conn.commit()

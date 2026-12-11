@@ -1,7 +1,7 @@
 import sqlite3
 import pandas as pd
 
-# read
+#-------------------------------read
 
 def products(conn):
     return pd.read_sql_query("SELECT name FROM inventory ORDER BY name", conn)["name"]
@@ -50,7 +50,33 @@ def profit_table(conn):
         left join transactions t on t.transaction_id = s.transaction_id
     """, conn)
 
-# write
+def get_items_sold(conn, col=False):
+    #returns name, _count, _sum, size, category
+    query = """
+    with cte_count AS (
+        SELECT i.name, SUM(s.quantity) AS _count, SUM(s.amount_paid) AS _sum
+        FROM inventory as i
+        JOIN sale as s
+        ON i.item_id = s.item_id
+        GROUP BY 1)
+
+        SELECT cc.*, i.size, i.category
+        FROM cte_count AS cc
+        JOIN inventory as i
+        ON i.name = cc.name
+    """
+    r = pd.read_sql_query(query, conn)
+
+    if col:
+        return r[col]
+    else:
+        return r
+
+
+#function for amount made over ___?
+
+
+#----------------------------------write
 
 def add_event(conn, name, location, fee):
     conn.execute(

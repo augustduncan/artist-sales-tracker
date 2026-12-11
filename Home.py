@@ -43,6 +43,13 @@ with col1:
     # st.bar_chart(queries.profit_table(conn).dropna(subset=[xaxis, yaxis]), x = xaxis, y = yaxis)
 
 
+
+#item price paid vs average (med of min and max) cost
+
+
+
+
+
 if dev:
     if st.button("Reset"):
         conn.close()

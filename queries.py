@@ -43,12 +43,25 @@ def convert_name_id(conn, _id, table, name, search):
     return int(pd.read_sql_query(query, conn, params=(search,)).at[0, 'meow']) #returns a single number
 
 def profit_table(conn):
-    return pd.read_sql_query("""select name as item_name, sale_id, amount_paid - production_cost as profit, t.*, amount_paid as gross_income,
-        strftime('%Y-%m-%d', datetime) as day, strftime('%Y-%m', datetime) as month
-        from inventory i 
-        left join sale s on s.item_id = i.item_id
-        left join transactions t on t.transaction_id = s.transaction_id
+    return pd.read_sql_query("""SELECT i.name AS 'Item Name', sale_id AS 'Sale ID', amount_paid - production_cost AS Profit,
+        t.transaction_id AS 'Transaction ID', e.name AS 'Event', amount_paid AS 'Gross Income',
+        STRFTIME('%Y-%m-%d', datetime) as Day, STRFTIME('%Y-%m', datetime) as Month
+        FROM inventory i
+        LEFT JOIN sale s ON s.item_id = i.item_id
+        LEFT JOIN transactions t ON t.transaction_id = s.transaction_id
+        LEFT JOIN event e ON t.event_id = e.event_id
     """, conn)
+
+def profit_table_group(conn, groupby):
+    return pd.read_sql_query("""SELECT i.name AS 'Item Name', amount_paid - production_cost AS Profit,
+        t.transaction_id AS 'Transaction ID', e.name AS 'Event', amount_paid AS 'Gross Income',
+        STRFTIME('%Y-%m-%d', datetime) as Day, STRFTIME('%Y-%m', datetime) as Month
+        FROM inventory i
+        LEFT JOIN sale s ON s.item_id = i.item_id
+        LEFT JOIN transactions t ON t.transaction_id = s.transaction_id
+        LEFT JOIN event e ON t.event_id = e.event_id
+        GROUP BY :groupby """, conn, params={"groupby" : groupby})
+
 
 def get_items_sold(conn, col=False):
     #returns name, _count, _sum, size, category

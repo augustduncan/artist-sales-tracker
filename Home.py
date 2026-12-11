@@ -10,37 +10,42 @@ conn = connect(dev)
 st.title("Art Sales Tracker")
 st.write("Pick a page in the sidebar.")
 
-xaxis = "item_name"
-yaxis = "profit"
-
 col1, col2 = st.columns([3,1])
 
 with col2:
     yaxis = st.selectbox(
-        "Y Axis",
-        options = ['profit', 'gross_income'],
-        index = None)
-        
+        "View",
+        options = ['Profit', 'Gross Income'])
+       
     xaxis = st.selectbox(
-        "X Axis",
-        options = ["item_name", "transaction_id", 'event_id', 'day', 'month'],
-        index = None)
+        "Based on",
+        options = ["Item Name", "Transaction ID", 'Event', 'Day', 'Month'])
 
 
-with col1: 
+    groupby = st.selectbox(
+        "Group By",
+        options = ["Item Name", "Transaction ID", 'Event', 'Day', 'Month'], index = None)
+
+
+display_data = queries.profit_table(conn).dropna(subset=[xaxis, yaxis])
+display_data['Transaction ID'] = display_data['Transaction ID'].astype(str)
+
+
+with col1:
     fig = px.bar(
-        queries.profit_table(conn).dropna(subset=[xaxis, yaxis]),
+        display_data,
         x = xaxis,
         y = yaxis,
-        text_auto=True 
+        color = groupby if groupby else None,
+        color_discrete_sequence = px.colors.qualitative.Prism
     )
 
-    st.plotly_chart(fig, use_container_width=True)
+
+    fig.update_xaxes(categoryorder="category ascending")
 
 
+    st.plotly_chart(fig)
 
-
-    # st.bar_chart(queries.profit_table(conn).dropna(subset=[xaxis, yaxis]), x = xaxis, y = yaxis)
 
 
 

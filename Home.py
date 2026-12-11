@@ -58,15 +58,27 @@ with col1:
 
 #item price paid vs average (med of min and max) cost
 with st.container():
-    tab = values=queries.get_items_sold(conn)
-    #need to improve function to order by diff things
-    fig_quantity = px.pie(tab, tab['_count'], names=tab['name'], title='Items sold by name')
+    
+    tab = queries.get_items_sold(conn, 'name')
+    fig_name = px.pie(tab, values=tab['_count'], names=tab['name'], title='Items sold by name', color_discrete_sequence=px.colors.sequential.Magma)
+    fig_name.update_layout(showlegend=False)
+    
+    tab2 = queries.get_items_sold(conn, 'size')
+    fig_size = px.pie(tab2, values=tab['_count'], names=tab['size'], title='Items sold by size', color_discrete_sequence=px.colors.sequential.ice_r)
+    fig_size.update_layout(showlegend=False)
 
-    st.plotly_chart(fig_name)
+    tab3 = queries.get_items_sold(conn, 'category')
+    fig_category = px.pie(tab3, values=tab['_count'], names=tab['category'], title='Items sold by category', color_discrete_sequence=px.colors.sequential.Rainbow)
+    fig_category.update_layout(showlegend=False)
 
-    # st.write(tab)
-    # st.write(tab[0])
-    # st.write(tab['name'])
+    pie_col = st.columns([1,1,1])
+
+    with pie_col[0]:
+        st.plotly_chart(fig_name, use_container_width=True)
+    with pie_col[1]:
+        st.plotly_chart(fig_size, use_container_width=True)
+    with pie_col[2]:
+        st.plotly_chart(fig_category, use_container_width=True)
 
 
 

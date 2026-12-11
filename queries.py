@@ -50,30 +50,34 @@ def profit_table_group(conn, groupby):
         GROUP BY :groupby """, conn, params={"groupby" : groupby})
 
 
-def get_items_sold(conn, col=False):
-    #returns name, _count, _sum, size, category
+def get_items_sold(conn, gb="name"):
+    #never allow user input into this function for fear of hijacking
+    
+    #group by = name, category, size
+    #col = name, _count, _sum, size, or category
+
+    cols = ["name", "size", "category"]
+    if gb in cols:
+        cols.remove(gb)
+    else:
+        return
+
+    #deal with nulls
     query = """
     with cte_count AS (
-        SELECT i.name, SUM(s.quantity) AS _count, SUM(s.amount_paid) AS _sum
+        SELECT i."""+gb+""", SUM(s.quantity) AS _count, SUM(s.amount_paid) AS _sum
         FROM inventory as i
         JOIN sale as s
         ON i.item_id = s.item_id
         GROUP BY 1)
 
-        SELECT cc.*, i.size, i.category
+        SELECT cc.*, i."""+cols[0]+""", i."""+cols[1]+"""
         FROM cte_count AS cc
         JOIN inventory as i
-        ON i.name = cc.name
-    """
-    r = pd.read_sql_query(query, conn)
+        ON i."""+gb+""" = cc."""+gb
 
-    if col:
-        return r[col]
-    else:
-        return r
+    return pd.read_sql_query(query, conn)
 
-
-#function for amount made over ___?
 
 
 #----------------------------------write

@@ -10,7 +10,7 @@ conn = connect(dev)
 st.title("Art Sales Tracker")
 st.write("Pick a page in the sidebar.")
 
-# col1, col2 = st.columns([3,1])
+col1, col2 = st.columns([3,1])
 
 with col2:
     yaxis = st.selectbox(

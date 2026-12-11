@@ -68,7 +68,7 @@ with new_item_tab:
                     st.success(f"Nice! {name} has been added.")
     
 
-st.data_editor(queries.show_inventory(conn), hide_index =True)
+st.data_editor(queries.show_inventory(conn).drop(columns=['item_id']), hide_index =True)
 
 if st.button("Reset Inventory"):
     conn.close()

@@ -14,7 +14,7 @@ st.title("Art Sales Tracker")
 st.write("Pick a page in the sidebar, or view your stats below.")
 
 palette = list(px.colors.qualitative.Antique)
-random.seed(25)
+random.seed(26)
 random.shuffle(palette)
 
 col1, col2 = st.columns([3,1])
@@ -82,11 +82,11 @@ with st.container():
     pie_col = st.columns([1,1,1])
 
     with pie_col[0]:
-        st.plotly_chart(fig_name, use_container_width=True)
+        st.plotly_chart(fig_name, width='content')
     with pie_col[1]:
-        st.plotly_chart(fig_size, use_container_width=True)
+        st.plotly_chart(fig_size, width='content')
     with pie_col[2]:
-        st.plotly_chart(fig_category, use_container_width=True)
+        st.plotly_chart(fig_category, width='content')
 
 
 

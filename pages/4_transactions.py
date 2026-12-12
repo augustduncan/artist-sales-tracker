@@ -98,8 +98,8 @@ with st.form("Meow"):
         
 
         img_num = random.choice([1,2,3,4])
-        st.image(os.getcwd() + f"\media\{str(img_num)}.jpg", width=250)
-        st.audio(os.getcwd() + "\media\good_job.mp3", start_time=1, end_time=4, autoplay=True)
+        st.image(os.getcwd() + f"/media/{str(img_num)}.jpg", width=250)
+        st.audio(os.getcwd() + "/media/good_job.mp3", start_time=1, end_time=4, autoplay=True)
         st.success("Success!")
 
 

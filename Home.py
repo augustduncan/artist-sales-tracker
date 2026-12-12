@@ -1,4 +1,5 @@
 import streamlit as st
+import random
 import plotly.express as px
 
 import queries
@@ -10,7 +11,11 @@ conn = connect(dev)
 st.set_page_config(layout="wide")
 
 st.title("Art Sales Tracker")
-st.write("Pick a page in the sidebar.")
+st.write("Pick a page in the sidebar, or view your stats below.")
+
+palette = list(px.colors.qualitative.Antique)
+random.seed(25)
+random.shuffle(palette)
 
 col1, col2 = st.columns([3,1])
 
@@ -40,7 +45,7 @@ with col1:
         x = xaxis,
         y = yaxis,
         color = groupby if groupby else None,
-        color_discrete_sequence = px.colors.qualitative.Prism
+        color_discrete_sequence = palette
     )
 
     fig.update_xaxes(categoryorder="category ascending")
@@ -58,17 +63,20 @@ with col1:
 
 #item price paid vs average (med of min and max) cost
 with st.container():
-    
+
+    random.shuffle(palette)
     tab = queries.get_items_sold(conn, 'name')
-    fig_name = px.pie(tab, values=tab['_count'], names=tab['name'], title='Items sold by name', color_discrete_sequence=px.colors.sequential.Magma)
+    fig_name = px.pie(tab, values=tab['_count'], names=tab['name'], title='Items sold by name', color_discrete_sequence=palette) #magma
     fig_name.update_layout(showlegend=False)
-    
+
+    random.shuffle(palette)
     tab2 = queries.get_items_sold(conn, 'size')
-    fig_size = px.pie(tab2, values=tab2['_count'], names=tab2['size'], title='Items sold by size', color_discrete_sequence=px.colors.sequential.ice_r)
+    fig_size = px.pie(tab2, values=tab2['_count'], names=tab2['size'], title='Items sold by size', color_discrete_sequence=palette) #ice_r
     fig_size.update_layout(showlegend=False)
 
+    random.shuffle(palette)
     tab3 = queries.get_items_sold(conn, 'category')
-    fig_category = px.pie(tab3, values=tab3['_count'], names=tab3['category'], title='Items sold by category', color_discrete_sequence=px.colors.sequential.Rainbow)
+    fig_category = px.pie(tab3, values=tab3['_count'], names=tab3['category'], title='Items sold by category', color_discrete_sequence=palette) # rainbow
     fig_category.update_layout(showlegend=False)
 
     pie_col = st.columns([1,1,1])

@@ -1,0 +1,17 @@
+[theme]
+base="dark"
+backgroundColor="#241715"
+secondaryBackgroundColor="#402A2C"
+codeBackgroundColor="#703D57"
+textColor="#D9B8C4"
+
+[theme.sidebar]
+backgroundColor="#957186"
+secondaryBackgroundColor="#703D57"
+
+[server]
+enableCORS = false
+enableXsrfProtection = false
+
+[browser]
+gatherUsageStats = false

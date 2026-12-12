@@ -65,8 +65,8 @@ def get_items_sold(conn, gb="name"):
     query = """
     with cte_count AS (
         SELECT i."""+gb+""", SUM(s.quantity) AS _count, SUM(s.amount_paid) AS _sum
-        FROM inventory as i
-        JOIN sale as s
+        FROM inventory AS i
+        JOIN sale AS s
         ON i.item_id = s.item_id
         GROUP BY 1)
 
